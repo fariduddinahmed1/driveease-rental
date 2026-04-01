@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vehicle Rental System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── THEME VARIABLES ── */
+    :root {
+      --navy:         #181f34;
+      --deep:         #0d1117;
+      --card-bg:      rgba(109, 46, 46, 0.04);
+      --card-border:  rgba(255,255,255,0.09);
+      --surface:      rgba(255,255,255,0.06);
+      --black:         #1c1b19;
+      --teal:         #0d0d0d;
+      --red:          #f87171;
+      --text-pri:     #f0f4ff;
+      --text-sec:     #8b9cb6;
+      --text-mute:    #4a5568;
+      --nav-bg:       rgba(7,9,15,0.88);
+      --modal-bg:     rgba(71, 88, 137, 0.97);
+      --input-bg:     rgba(255,255,255,0.05);
+      --input-border: rgba(255,255,255,0.12);
+      --shadow:       0 20px 50px rgba(0,0,0,0.55);
+      --radius-sm:    8px;
+      --radius-md:    14px;
+      --radius-lg:    22px;
+      --ease:         0.26s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    [data-theme="light"] {
+      --navy:         #778abe;
+      --deep:         #8299c8;
+      --card-bg:      rgba(255,255,255,0.85);
+      --card-border:  rgba(0,0,0,0.08);
+      --surface:      rgba(0,0,0,0.04);
+      --text-pri:     #0d1117;
+      --text-sec:     #4a5568;
+      --text-mute:    #9ca3af;
+      --nav-bg:       rgba(105, 134, 214, 0.92);
+      --modal-bg:     rgba(240,244,255,0.98);
+      --input-bg:     rgba(0,0,0,0.04);
+      --input-border: rgba(0,0,0,0.12);
+      --shadow:       0 20px 50px rgba(0,0,0,0.12);
+    }
+
+    /* ── RESET ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--navy);
+      color: var(--text-pri);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background var(--ease), color var(--ease);
+    }
+
+    /* subtle background glow */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 10%, rgba(245,166,35,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 85% 90%, rgba(45,212,191,0.06) 0%, transparent 60%);
+    }
+
+    /* ── NAVBAR ── */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      background: var(--nav-bg);
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      transition: background var(--ease);
+    }
+
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-pri);
+    }
+
+    .logo span { color: var(--black); }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+      list-style: none;
+    }
+
+    .nav-links button {
+      background: none;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-sec);
+      cursor: pointer;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-sm);
+      transition: color var(--ease), background var(--ease);
+      position: relative;
+    }
+
+    .nav-links button:hover,
+    .nav-links button.active {
+      color: var(--text-pri);
+      background: var(--surface);
+    }
+
+    .nav-links button.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 50%; transform: translateX(-50%);
+      width: 18px; height: 2px;
+      background: var(--gold);
+      border-radius: 2px;
+    }
+
+    /* theme toggle */
+    .theme-toggle {
+      width: 40px; height: 40px;
+      border: 1px solid var(--card-border);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--text-pri);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform var(--ease), background var(--ease);
+    }
+
+    .theme-toggle:hover { transform: rotate(18deg); background: var(--card-bg); }
+
+    /* ── PAGES ── */
+    .page {
+      display: none;
+      min-height: 100vh;
+      padding-top: 66px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .page.active { display: block; }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 3.5rem 2rem 2rem;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(245,166,35,0.1);
+      border: 1px solid rgba(245,166,35,0.25);
+      padding: 0.3rem 1rem;
+      border-radius: 100px;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.1;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, var(--black) 0%, var(--teal) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1rem;
+      color: var(--text-sec);
+      max-width: 440px;
+      margin: 0 auto 2.5rem;
+      line-height: 1.65;
+    }
+
+    /* ── CONTROLS ── */
+    .controls {
+      max-width: 1100px;
+      margin: 0 auto 2.2rem;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 320px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 0.9rem; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px;
+      color: var(--text-mute);
+      pointer-events: none;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 0.68rem 1rem 0.68rem 2.5rem;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-pri);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color var(--ease), background var(--ease);
+    }
+
+    .search-wrap input::placeholder { color: var(--text-mute); }
+    .search-wrap input:focus { border-color: var(--gold); background: var(--card-bg); }
+
+    select {
+      padding: 0.68rem 2.2rem 0.68rem 1rem;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-pri);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238b9cb6' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      transition: border-color var(--ease);
+    }
+
+    select:focus { border-color: var(--gold); }
+    select option { background: var(--deep); color: var(--text-pri); }
+
+    /* ── VEHICLE GRID ── */
+    .vehicle-grid {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.4rem;
+    }
+
+    /* ── VEHICLE CARD ── */
+    .vehicle-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease);
+      animation: fadeUp 0.45s ease both;
+    }
+
+    .vehicle-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow);
+      border-color: rgba(245,166,35,0.22);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-img {
+      position: relative;
+      height: 185px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .card-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+
+    .vehicle-card:hover .card-img img { transform: scale(1.06); }
+
+    .badge {
+      position: absolute;
+      top: 0.7rem; right: 0.7rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      padding: 0.28rem 0.65rem;
+      border-radius: 100px;
+    }
+
+    .badge.available {
+      background: rgba(45,212,191,0.15);
+      border: 1px solid rgba(45,212,191,0.4);
+      color: var(--teal);
+    }
+
+    .badge.booked {
+      background: rgba(248,113,113,0.15);
+      border: 1px solid rgba(248,113,113,0.35);
+      color: var(--red);
+    }
+
+    .type-pill {
+      position: absolute;
+      top: 0.7rem; left: 0.7rem;
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 0.22rem 0.6rem;
+      border-radius: 100px;
+    }
+
+    .card-body { padding: 1.15rem 1.25rem 1.3rem; }
+
+    .card-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.3px;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.9rem;
+    }
+
+    .card-rating {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      font-size: 0.8rem;
+      color: var(--gold);
+    }
+
+    .card-rating span { color: var(--text-sec); }
+
+    .card-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .card-price small {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 400;
+      color: var(--text-sec);
+    }
+
+    /* Book button */
+    .btn-book {
+      width: 100%;
+      padding: 0.7rem;
+      background: linear-gradient(135deg, var(--black) 0%, #f09904 100%);
+      color: #0d1117;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      position: relative;
+      overflow: hidden;
+      transition: filter var(--ease), transform var(--ease);
+    }
+
+    /* sheen sweep on hover */
+    .btn-book::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, transparent, rgba(255,255,255,0.18), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
+    }
+
+    .btn-book:hover::after { transform: translateX(100%); }
+    .btn-book:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    .btn-book:disabled {
+      background: var(--surface);
+      color: var(--text-mute);
+      cursor: not-allowed;
+      filter: none; transform: none;
+    }
+
+    .btn-book:disabled::after { display: none; }
+
+    /* no results */
+    .no-results {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-sec);
+    }
+
+    .no-results .icon { font-size: 2.8rem; margin-bottom: 0.8rem; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--modal-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 490px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 2rem;
+      position: relative;
+      animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.88) translateY(28px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1.4rem;
+    }
+
+    .modal-head h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+    }
+
+    .modal-vehicle {
+      font-size: 0.82rem;
+      color: var(--gold);
+      margin-top: 0.2rem;
+    }
+
+    .modal-close {
+      width: 32px; height: 32px;
+      border: 1px solid var(--card-border);
+      border-radius: 50%;
+      background: var(--surface);
+      color: var(--text-sec);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--ease), color var(--ease);
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover { background: var(--card-bg); color: var(--text-pri); }
+
+    /* form */
+    .form-group { margin-bottom: 1rem; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-sec);
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.3px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 0.72rem 1rem;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-sm);
+      color: var(--text-pri);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color var(--ease), background var(--ease), box-shadow var(--ease);
+    }
+
+    .form-group input:focus {
+      border-color: var(--gold);
+      background: var(--card-bg);
+      box-shadow: 0 0 0 3px rgba(245,166,35,0.11);
+    }
+
+    .form-group input.error { border-color: var(--red); }
+
+    .err-msg {
+      font-size: 0.75rem;
+      color: var(--red);
+      margin-top: 0.28rem;
+      display: none;
+    }
+
+    .err-msg.show { display: block; }
+
+    .date-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+    /* price summary */
+    .price-summary {
+      background: var(--surface);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-sm);
+      padding: 0.95rem 1rem;
+      margin: 1.1rem 0;
+    }
+
+    .price-summary h4 {
+      font-size: 0.78rem;
+      color: var(--text-sec);
+      margin-bottom: 0.55rem;
+      font-family: 'Syne', sans-serif;
+    }
+
+    .prow {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--text-sec);
+      margin-bottom: 0.35rem;
+    }
+
+    .prow.total {
+      border-top: 1px solid var(--card-border);
+      padding-top: 0.5rem;
+      margin-top: 0.3rem;
+      font-weight: 600;
+      color: var(--text-pri);
+      font-size: 0.92rem;
+    }
+
+    .prow.total span:last-child { color: var(--gold); }
+
+    /* confirm button */
+    .btn-confirm {
+      width: 100%;
+      padding: 0.82rem;
+      background: linear-gradient(135deg, var(--black) 0%, #f19a04 100%);
+      color: #0d1117;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'Syne', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 0.4rem;
+      transition: filter var(--ease), transform var(--ease);
+    }
+
+    .btn-confirm:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+    /* success */
+    .success-box {
+      text-align: center;
+      padding: 1.5rem 0;
+      display: none;
+    }
+
+    .success-box.show { display: block; }
+
+    .success-icon {
+      width: 62px; height: 62px;
+      background: rgba(45,212,191,0.12);
+      border: 2px solid var(--teal);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.7rem;
+      margin: 0 auto 1rem;
+      animation: bounceIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    @keyframes bounceIn {
+      from { transform: scale(0); }
+      to   { transform: scale(1); }
+    }
+
+    .success-box h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .success-box p { color: var(--text-sec); font-size: 0.88rem; }
+
+    /* ── HISTORY PAGE ── */
+    .history-wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 0.35rem;
+    }
+
+    .page-sub { color: var(--text-sec); margin-bottom: 2rem; }
+
+    /* stats */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 1.1rem 1.3rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-mute);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-val {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    /* booking cards */
+    .bookings-list { display: flex; flex-direction: column; gap: 0.9rem; }
+
+    .booking-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      backdrop-filter: blur(12px);
+      transition: transform var(--ease), border-color var(--ease);
+      animation: fadeUp 0.4s ease both;
+    }
+
+    .booking-card:hover { transform: translateX(4px); border-color: rgba(245,166,35,0.18); }
+
+    .bk-img {
+      width: 68px; height: 54px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .bk-info { flex: 1; }
+
+    .bk-info h4 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 0.3rem;
+    }
+
+    .bk-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      font-size: 0.78rem;
+      color: var(--text-sec);
+    }
+
+    .bk-right { text-align: right; flex-shrink: 0; }
+
+    .bk-total {
+      font-family: 'Syne', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 0.55rem;
+    }
+
+    .btn-delete {
+      background: rgba(248,113,113,0.1);
+      border: 1px solid rgba(248,113,113,0.25);
+      color: var(--red);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 500;
+      padding: 0.32rem 0.75rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--ease);
+    }
+
+    .btn-delete:hover { background: rgba(248,113,113,0.2); }
+
+    .empty-wrap {
+      text-align: center;
+      padding: 5rem 2rem;
+      color: var(--text-sec);
+    }
+
+    .empty-wrap .icon { font-size: 3rem; margin-bottom: 1rem; }
+
+    .empty-wrap h3 {
+      font-family: 'Syne', sans-serif;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-browse {
+      display: inline-block;
+      margin-top: 1.4rem;
+      padding: 0.68rem 1.8rem;
+      background: linear-gradient(135deg, var(--gold) 0%, #e08c00 100%);
+      color: #0d1117;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: filter var(--ease);
+    }
+
+    .btn-browse:hover { filter: brightness(1.08); }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--text-mute); border-radius: 3px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .navbar { padding: 0 1rem; }
+      .hero { padding: 2.5rem 1rem 1.5rem; }
+      .vehicle-grid { grid-template-columns: 1fr 1fr; gap: 1rem; padding: 0 1rem 3rem; }
+      .controls { flex-direction: column; align-items: stretch; padding: 0 1rem; }
+      .search-wrap { max-width: 100%; }
+      .date-row { grid-template-columns: 1fr; }
+      .bk-img { display: none; }
+      .booking-card { flex-wrap: wrap; }
+      .bk-right { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+      .bk-total { margin-bottom: 0; }
+    }
+
+    @media (max-width: 420px) {
+      .vehicle-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="logo">Drive<span>Ease</span></div>
+    <ul class="nav-links">
+      <li><button id="nav-home" onclick="showPage('home')" class="active">Home</button></li>
+      <li><button id="nav-history" onclick="showPage('history')">My Bookings</button></li>
+    </ul>
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">🌙</button>
+  </nav>
+
+  <!-- ── HOME PAGE ── -->
+  <section class="page active" id="page-home">
+    <div class="hero">
+      
+      <h1>Drive Your<br/><em>Dream Vehicle</em></h1>
+      <p>Browse our curated fleet of cars and bikes. Book in seconds, drive in style.</p>
+    </div>
+
+    <div class="controls">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Search vehicles…" oninput="renderVehicles()" />
+      </div>
+      <select id="filterType" onchange="renderVehicles()">
+        <option value="all">All Types</option>
+        <option value="car">Car</option>
+        <option value="bike">Bike</option>
+        <option value="suv">SUV</option>
+      </select>
+      <select id="sortPrice" onchange="renderVehicles()">
+        <option value="default">Sort by Price</option>
+        <option value="asc">Low → High</option>
+        <option value="desc">High → Low</option>
+      </select>
+    </div>
+
+    <div class="vehicle-grid" id="vehicleGrid"></div>
+  </section>
+
+  <!-- ── HISTORY PAGE ── -->
+  <section class="page" id="page-history">
+    <div class="history-wrap">
+      <h2 class="page-title">My Bookings</h2>
+      <p class="page-sub">All your vehicle reservations in one place</p>
+      <div class="stats-row" id="statsRow"></div>
+      <div class="bookings-list" id="bookingsList"></div>
+    </div>
+  </section>
+
+  <!-- ── BOOKING MODAL ── -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h2>Book Vehicle</h2>
+          <div class="modal-vehicle" id="modalLabel"></div>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <!-- form -->
+      <div id="formSection">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="userName" placeholder="Enter your name" />
+          <div class="err-msg" id="errName">Name must be at least 2 characters</div>
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="userPhone" placeholder="10-digit phone number" />
+          <div class="err-msg" id="errPhone">Enter a valid 10-digit phone number</div>
+        </div>
+
+        <div class="date-row">
+          <div class="form-group">
+            <label>Pickup Date</label>
+            <input type="date" id="pickupDate" onchange="calcPrice()" />
+            <div class="err-msg" id="errPickup">Select a pickup date</div>
+          </div>
+          <div class="form-group">
+            <label>Return Date</label>
+            <input type="date" id="returnDate" onchange="calcPrice()" />
+            <div class="err-msg" id="errReturn">Must be after pickup date</div>
+          </div>
+        </div>
+
+        <div class="price-summary" id="priceSummary" style="display:none;">
+          <h4>Price Breakdown</h4>
+          <div class="prow"><span id="pDays"></span><span id="pRate"></span></div>
+          <div class="prow total"><span>Total</span><span id="pTotal"></span></div>
+        </div>
+
+        <button class="btn-confirm" onclick="submitBooking()">Confirm Booking</button>
+      </div>
+
+      <!-- success -->
+      <div class="success-box" id="successBox">
+        <div class="success-icon">✓</div>
+        <h3>Booking Confirmed!</h3>
+        <p>Your vehicle has been reserved.<br/>Check My Bookings to see details.</p>
+        <button class="btn-confirm" style="margin-top:1.2rem;" onclick="closeModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ── VEHICLE DATA ──
+    var vehicleList = [
+      { id:1, name:"Toyota Camry",    type:"car",  price:2000, rating:4.6, available:true,
+        img:"https://imgd.aeplcdn.com/1920x1080/n/cw/ec/192443/camry-exterior-right-front-three-quarter-15.png?isig=0&q=80&q=80" },
+      { id:2, name:"Honda Activa",    type:"bike", price:550,  rating:4.3, available:true,
+        img:"https://cdn.bikedekho.com/processedimages/honda/activa-6g/source/activa-6g67ff4caa45817.jpg" },
+      { id:3, name:"Mahindra Thar",   type:"suv",  price:2800, rating:4.8, available:true,
+        img:"https://imgd.aeplcdn.com/642x336/n/cw/ec/204996/thar-2025-exterior-right-front-three-quarter-5.png?isig=0&q=80" },
+      { id:4, name:"Honda City",      type:"car",  price:1900, rating:4.4, available:true,
+        img:"https://imgd.aeplcdn.com/664x374/n/cw/ec/134287/city-exterior-right-front-three-quarter-2.png?isig=0&q=80" },
+      { id:5, name:"Royal Enfield Classic 350",   type:"bike", price:900,  rating:4.7, available:true,
+        img:"https://www.royalenfield.com/content/dam/royal-enfield/motorcycles/new-classic-350/studio-shots/360/stealth-black/stealth-black-000.png" },
+      { id:6, name:"Toyota Fortuner", type:"suv",  price:5500, rating:4.9, available:true,
+        img:"https://imgd.aeplcdn.com/642x336/n/cw/ec/137767/fortuner-legender-exterior-right-front-three-quarter-5.png?isig=0&q=800" },
+      { id:7, name:"Hyundai i20",     type:"car",  price:1400, rating:4.2, available:true,
+        img:"https://stimg.cardekho.com/images/carexteriorimages/630x420/Hyundai/i20/11092/1755774177956/front-left-side-47.jpg" },
+      { id:8, name:"Honda SP125",    type:"bike", price:600, rating:4.5, available:true,
+        img:"https://imgd.aeplcdn.com/1280x720/n/cw/ec/43482/sp-125-right-front-three-quarter-7.jpeg?isig=00" },
+    ];
+
+    var bookings     = JSON.parse(localStorage.getItem('vr_bookings'))     || [];
+    var availability = JSON.parse(localStorage.getItem('vr_avail'))        || {};
+    var currentVehicle = null;
+
+    // Apply saved availability
+    for (var i = 0; i < vehicleList.length; i++) {
+      if (availability[vehicleList[i].id] !== undefined)
+        vehicleList[i].available = availability[vehicleList[i].id];
+    }
+
+    // ── RENDER VEHICLES ──
+    function renderVehicles() {
+      var query = document.getElementById('searchInput').value.toLowerCase();
+      var type  = document.getElementById('filterType').value;
+      var sort  = document.getElementById('sortPrice').value;
+      var grid  = document.getElementById('vehicleGrid');
+
+      var list = vehicleList.filter(function(v) {
+        return v.name.toLowerCase().indexOf(query) !== -1 &&
+               (type === 'all' || v.type === type);
+      });
+
+      if (sort === 'asc')  list.sort(function(a,b){ return a.price - b.price; });
+      if (sort === 'desc') list.sort(function(a,b){ return b.price - a.price; });
+
+      grid.innerHTML = '';
+
+      if (!list.length) {
+        grid.innerHTML = '<div class="no-results"><div class="icon">🔍</div><h3>No vehicles found</h3><p>Try a different search or filter.</p></div>';
+        return;
+      }
+
+      for (var j = 0; j < list.length; j++) {
+        var v = list[j];
+        var stars = '';
+        for (var s = 0; s < Math.floor(v.rating); s++) stars += '★';
+        if (v.rating % 1 >= 0.5) stars += '☆';
+
+        var card = document.createElement('div');
+        card.className = 'vehicle-card';
+        card.style.animationDelay = (j * 0.07) + 's';
+        card.innerHTML =
+          '<div class="card-img">' +
+            '<img src="' + v.img + '" alt="' + v.name + '" onerror="this.src=\'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=420&q=60\'" />' +
+            '<span class="type-pill">' + v.type.toUpperCase() + '</span>' +
+            '<span class="badge ' + (v.available ? 'available' : 'booked') + '">' + (v.available ? 'Available' : 'Booked') + '</span>' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="card-name">' + v.name + '</div>' +
+            '<div class="card-row">' +
+              '<div class="card-rating">' + stars + ' <span>' + v.rating + '</span></div>' +
+              '<div class="card-price">&#8377;' + v.price.toLocaleString() + '<small>/day</small></div>' +
+            '</div>' +
+            '<button class="btn-book" onclick="openModal(' + v.id + ')" ' + (!v.available ? 'disabled' : '') + '>' +
+              (v.available ? 'Book Now' : 'Unavailable') +
+            '</button>' +
+          '</div>';
+        grid.appendChild(card);
+      }
+    }
+
+    // ── MODAL ──
+    function openModal(id) {
+      currentVehicle = null;
+      for (var i = 0; i < vehicleList.length; i++) {
+        if (vehicleList[i].id === id) { currentVehicle = vehicleList[i]; break; }
+      }
+      if (!currentVehicle) return;
+
+      document.getElementById('modalLabel').textContent =
+        currentVehicle.name + ' — ₹' + currentVehicle.price.toLocaleString() + '/day';
+
+      // reset fields
+      document.getElementById('userName').value    = '';
+      document.getElementById('userPhone').value   = '';
+      document.getElementById('pickupDate').value  = '';
+      document.getElementById('returnDate').value  = '';
+      document.getElementById('priceSummary').style.display = 'none';
+
+      var errs = document.querySelectorAll('.err-msg');
+      for (var e = 0; e < errs.length; e++) errs[e].classList.remove('show');
+      var inps = document.querySelectorAll('#formSection input');
+      for (var f = 0; f < inps.length; f++) inps[f].classList.remove('error');
+
+      document.getElementById('formSection').style.display = 'block';
+      document.getElementById('successBox').classList.remove('show');
+
+      var today = new Date().toISOString().split('T')[0];
+      document.getElementById('pickupDate').min = today;
+      document.getElementById('returnDate').min = today;
+
+      document.getElementById('modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      currentVehicle = null;
+    }
+
+    document.getElementById('modal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    // ── PRICE CALC ──
+    function calcPrice() {
+      var p = document.getElementById('pickupDate').value;
+      var r = document.getElementById('returnDate').value;
+      var box = document.getElementById('priceSummary');
+      if (p && r && new Date(r) > new Date(p) && currentVehicle) {
+        var days  = Math.ceil((new Date(r) - new Date(p)) / 86400000);
+        var total = days * currentVehicle.price;
+        document.getElementById('pDays').textContent  = days + ' day' + (days > 1 ? 's' : '');
+        document.getElementById('pRate').textContent  = '₹' + currentVehicle.price.toLocaleString() + '/day';
+        document.getElementById('pTotal').textContent = '₹' + total.toLocaleString();
+        box.style.display = 'block';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    // ── VALIDATION ──
+    function validate() {
+      var ok    = true;
+      var name  = document.getElementById('userName').value.trim();
+      var phone = document.getElementById('userPhone').value.trim();
+      var p     = document.getElementById('pickupDate').value;
+      var r     = document.getElementById('returnDate').value;
+
+      function chk(inpId, errId, cond) {
+        var inp = document.getElementById(inpId);
+        var err = document.getElementById(errId);
+        if (!cond) { inp.classList.add('error'); err.classList.add('show'); ok = false; }
+        else        { inp.classList.remove('error'); err.classList.remove('show'); }
+      }
+
+      chk('userName',   'errName',   name.length >= 2);
+      chk('userPhone',  'errPhone',  /^(\+91)?[6-9]\d{9}$/.test(phone));
+      chk('pickupDate', 'errPickup', p !== '');
+      chk('returnDate', 'errReturn', r !== '' && new Date(r) > new Date(p));
+      return ok;
+    }
+
+    // ── SUBMIT ──
+    function submitBooking() {
+      if (!validate() || !currentVehicle) return;
+      var p     = document.getElementById('pickupDate').value;
+      var r     = document.getElementById('returnDate').value;
+      var days  = Math.ceil((new Date(r) - new Date(p)) / 86400000);
+      var total = days * currentVehicle.price;
+
+      var booking = {
+        id:          Date.now(),
+        vehicleId:   currentVehicle.id,
+        vehicleName: currentVehicle.name,
+        type:        currentVehicle.type,
+        pricePerDay: currentVehicle.price,
+        img:         currentVehicle.img,
+        userName:    document.getElementById('userName').value.trim(),
+        phone:       document.getElementById('userPhone').value.trim(),
+        pickupDate:  p,
+        returnDate:  r,
+        days:        days,
+        total:       total,
+        bookedOn:    new Date().toLocaleDateString('en-IN')
+      };
+
+      bookings.unshift(booking);
+      localStorage.setItem('vr_bookings', JSON.stringify(bookings));
+
+      currentVehicle.available = false;
+      availability[currentVehicle.id] = false;
+      localStorage.setItem('vr_avail', JSON.stringify(availability));
+      renderVehicles();
+
+      document.getElementById('formSection').style.display = 'none';
+      document.getElementById('successBox').classList.add('show');
+    }
+
+    // ── HISTORY ──
+    function renderHistory() {
+      var list     = document.getElementById('bookingsList');
+      var statsRow = document.getElementById('statsRow');
+      var totalAmt = 0, totalDays = 0;
+
+      for (var i = 0; i < bookings.length; i++) {
+        totalAmt  += bookings[i].total;
+        totalDays += bookings[i].days;
+      }
+
+      statsRow.innerHTML =
+        '<div class="stat-card"><div class="stat-label">Total Bookings</div><div class="stat-val">' + bookings.length + '</div></div>' +
+        '<div class="stat-card"><div class="stat-label">Days Reserved</div><div class="stat-val">' + totalDays + '</div></div>' +
+        '<div class="stat-card"><div class="stat-label">Total Spent</div><div class="stat-val">&#8377;' + totalAmt.toLocaleString() + '</div></div>';
+
+      list.innerHTML = '';
+
+      if (!bookings.length) {
+        list.innerHTML =
+          '<div class="empty-wrap">' +
+            '<div class="icon"></div>' +
+            '<h3>No bookings yet</h3>' +
+            '<p>Your rental history will appear here</p>' +
+            '<button class="btn-browse" onclick="showPage(\'home\')">Browse Vehicles</button>' +
+          '</div>';
+        return;
+      }
+
+      for (var j = 0; j < bookings.length; j++) {
+        var b = bookings[j];
+        var card = document.createElement('div');
+        card.className = 'booking-card';
+        card.innerHTML =
+          '<img class="bk-img" src="' + b.img + '" alt="' + b.vehicleName + '" onerror="this.src=\'https://images.unsplash.com/photo-1488590528505-98d2b5aba04b?w=100&q=60\'" />' +
+          '<div class="bk-info">' +
+            '<h4>' + b.vehicleName + '</h4>' +
+            '<div class="bk-meta">' +
+              '<span>👤 ' + b.userName + '</span>' +
+              '<span>📞 ' + b.phone + '</span>' +
+              '<span>📅 ' + fmtDate(b.pickupDate) + ' → ' + fmtDate(b.returnDate) + '</span>' +
+              '<span>' + b.days + ' day' + (b.days > 1 ? 's' : '') + '</span>' +
+              '<span>🗓 ' + b.bookedOn + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="bk-right">' +
+            '<div class="bk-total">&#8377;' + b.total.toLocaleString() + '</div>' +
+            '<button class="btn-delete" onclick="deleteBooking(' + b.id + ')">🗑 Delete</button>' +
+          '</div>';
+        list.appendChild(card);
+      }
+    }
+
+    function fmtDate(d) {
+      if (!d) return '—';
+      return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short' });
+    }
+
+    // ── DELETE ──
+    function deleteBooking(id) {
+      var bk = null;
+      for (var i = 0; i < bookings.length; i++) {
+        if (bookings[i].id === id) { bk = bookings[i]; break; }
+      }
+      if (bk) {
+        for (var j = 0; j < vehicleList.length; j++) {
+          if (vehicleList[j].id === bk.vehicleId) { vehicleList[j].available = true; break; }
+        }
+        availability[bk.vehicleId] = true;
+        localStorage.setItem('vr_avail', JSON.stringify(availability));
+        renderVehicles();
+      }
+      bookings = bookings.filter(function(x){ return x.id !== id; });
+      localStorage.setItem('vr_bookings', JSON.stringify(bookings));
+      renderHistory();
+    }
+
+    // ── NAVIGATION ──
+    function showPage(name) {
+      var pages = document.querySelectorAll('.page');
+      for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+      var btns = document.querySelectorAll('.nav-links button');
+      for (var j = 0; j < btns.length; j++) btns[j].classList.remove('active');
+      document.getElementById('page-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'history') renderHistory();
+      window.scrollTo(0, 0);
+    }
+
+    // ── THEME ──
+    function toggleTheme() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+      localStorage.setItem('vr_theme', isDark ? 'light' : 'dark');
+    }
+
+    // ── INIT ──
+    (function() {
+      var saved = localStorage.getItem('vr_theme');
+      if (saved) {
+        document.documentElement.setAttribute('data-theme', saved);
+        document.getElementById('themeBtn').textContent = saved === 'light' ? '☀️' : '🌙';
+      }
+      renderVehicles();
+    })();
+  </script>
+</body>
+</html>
